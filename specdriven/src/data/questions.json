@@ -1,0 +1,84 @@
+[
+  {
+    "id": "q1",
+    "question": "Qual é a capital de Portugal?",
+    "options": [
+      { "id": "a", "text": "Lisboa" },
+      { "id": "b", "text": "Porto" },
+      { "id": "c", "text": "Coimbra" }
+    ],
+    "correctOptionId": "a"
+  },
+  {
+    "id": "q2",
+    "question": "Qual é o planeta mais próximo do Sol?",
+    "options": [
+      { "id": "a", "text": "Vénus" },
+      { "id": "b", "text": "Mercúrio" },
+      { "id": "c", "text": "Marte" }
+    ],
+    "correctOptionId": "b"
+  },
+  {
+    "id": "q3",
+    "question": "Quem escreveu Os Lusíadas?",
+    "options": [
+      { "id": "a", "text": "Eça de Queirós" },
+      { "id": "b", "text": "Fernando Pessoa" },
+      { "id": "c", "text": "Luís de Camões" },
+      { "id": "d", "text": "Almeida Garrett" }
+    ],
+    "correctOptionId": "c"
+  },
+  {
+    "id": "q4",
+    "question": "Qual é a fórmula química da água?",
+    "options": [
+      { "id": "a", "text": "CO₂" },
+      { "id": "b", "text": "H₂O" },
+      { "id": "c", "text": "O₂" }
+    ],
+    "correctOptionId": "b"
+  },
+  {
+    "id": "q5",
+    "question": "Quantos minutos tem uma hora?",
+    "options": [
+      { "id": "a", "text": "50" },
+      { "id": "b", "text": "60" },
+      { "id": "c", "text": "100" }
+    ],
+    "correctOptionId": "b"
+  },
+  {
+    "id": "q6",
+    "question": "Qual é o maior oceano da Terra?",
+    "options": [
+      { "id": "a", "text": "Oceano Atlântico" },
+      { "id": "b", "text": "Oceano Índico" },
+      { "id": "c", "text": "Oceano Pacífico" }
+    ],
+    "correctOptionId": "c"
+  },
+  {
+    "id": "q7",
+    "question": "Em que cidade fica a Torre Eiffel?",
+    "options": [
+      { "id": "a", "text": "Roma" },
+      { "id": "b", "text": "Paris" },
+      { "id": "c", "text": "Madrid" },
+      { "id": "d", "text": "Bruxelas" }
+    ],
+    "correctOptionId": "b"
+  },
+  {
+    "id": "q8",
+    "question": "Qual destes animais é um mamífero?",
+    "options": [
+      { "id": "a", "text": "Golfinho" },
+      { "id": "b", "text": "Truta" },
+      { "id": "c", "text": "Polvo" }
+    ],
+    "correctOptionId": "a"
+  }
+]
