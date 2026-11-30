@@ -6,6 +6,7 @@
 
 - Marco Vicente — estudante `a2026104092` — [email](mailto:a2026104092@isec.pt)
 - David Almeida — estudante `a2019126846` — [email](mailto:a2019126846@isec.pt)
+- Yan Nacamae — estudante `a2021145876` — [email](mailto:a2021145876@isec.pt)
 
 ## Agente de IA
 
