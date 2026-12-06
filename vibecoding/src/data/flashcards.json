@@ -1,0 +1,42 @@
+[
+  {
+    "id": "card-1",
+    "front": "O que é o desenvolvimento ágil?",
+    "back": "Uma forma iterativa de desenvolver software, com entregas frequentes, colaboração e adaptação ao feedback."
+  },
+  {
+    "id": "card-2",
+    "front": "Para que serve uma user story?",
+    "back": "Descreve uma necessidade do ponto de vista de quem usa o produto, ajudando a equipa a perceber o valor esperado."
+  },
+  {
+    "id": "card-3",
+    "front": "O que é integração contínua?",
+    "back": "A prática de integrar alterações de código frequentemente e executar verificações automáticas para detetar problemas cedo."
+  },
+  {
+    "id": "card-4",
+    "front": "Qual é a diferença entre teste unitário e teste de integração?",
+    "back": "O teste unitário verifica uma parte isolada; o de integração verifica se várias partes funcionam corretamente em conjunto."
+  },
+  {
+    "id": "card-5",
+    "front": "O que significa refatorar código?",
+    "back": "Melhorar a estrutura interna do código sem alterar o comportamento observável do programa."
+  },
+  {
+    "id": "card-6",
+    "front": "O que é controlo de versões?",
+    "back": "Um sistema que regista alterações aos ficheiros ao longo do tempo e facilita colaboração e recuperação de versões anteriores."
+  },
+  {
+    "id": "card-7",
+    "front": "O que deve conter um critério de aceitação?",
+    "back": "Uma condição concreta e verificável que define quando uma funcionalidade satisfaz a necessidade acordada."
+  },
+  {
+    "id": "card-8",
+    "front": "O que é dívida técnica?",
+    "back": "O custo futuro de manter ou alterar uma solução quando escolhas rápidas ou limitações deixaram problemas por resolver."
+  }
+]
