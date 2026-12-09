@@ -3,11 +3,13 @@ import questionData from './data/questions.json'
 import type { QuizQuestion } from './quiz/types'
 
 const questions: QuizQuestion[] = questionData
-const app = document.querySelector<HTMLDivElement>('#app')
+const appElement = document.querySelector<HTMLDivElement>('#app')
 
-if (!app) {
+if (!appElement) {
   throw new Error('Elemento principal da aplicação não encontrado.')
 }
+
+const app: HTMLDivElement = appElement
 
 let currentQuestionIndex = 0
 let selectedOptionId: string | null = null

@@ -8,11 +8,13 @@ interface Flashcard {
 }
 
 const cards: Flashcard[] = cardData
-const app = document.querySelector<HTMLDivElement>('#app')
+const appElement = document.querySelector<HTMLDivElement>('#app')
 
-if (!app) {
+if (!appElement) {
   throw new Error('Elemento principal da aplicação não encontrado.')
 }
+
+const app: HTMLDivElement = appElement
 
 let currentIndex = 0
 let isFlipped = false
