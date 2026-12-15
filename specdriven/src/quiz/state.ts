@@ -14,6 +14,14 @@ export const quizState: QuizState = {
   finished: false,
 }
 
+export function resetQuiz(): void {
+  quizState.currentQuestionIndex = 0
+  quizState.selectedOptionId = null
+  quizState.hasAnswered = false
+  quizState.correctAnswerCount = 0
+  quizState.finished = false
+}
+
 export function submitAnswer(optionId: string): boolean {
   if (quizState.hasAnswered || quizState.finished) return false
 
