@@ -9,4 +9,4 @@
 
 ## 2. Parallel handoff
 
-- [ ] 2.1 Hand off the scaffold and shared question contract to both teammates; verify each can identify their two-hour feature area and the files/interfaces they will build against.
+- [x] 2.1 Hand off the scaffold and shared question contract to both teammates; verify each can identify their two-hour feature area and the files/interfaces they will build against.
