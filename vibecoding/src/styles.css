@@ -131,6 +131,106 @@ a {
   perspective: 1300px;
 }
 
+.progress-summary {
+  display: flex;
+  width: min(100%, 42rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 auto 0.8rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.progress-position {
+  color: var(--ink);
+}
+
+.progress-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
+.known-count,
+.review-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.known-count span {
+  color: #60784b;
+}
+
+.review-count span {
+  color: var(--coral-dark);
+}
+
+.rating-actions {
+  display: flex;
+  min-height: 3.2rem;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.25rem);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.rating-actions.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.rating-button {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(36, 42, 59, 0.14);
+  border-radius: 0.8rem;
+  background: rgba(255, 253, 248, 0.85);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.rating-button:hover {
+  transform: translateY(-1px);
+}
+
+.rating-button:focus-visible {
+  outline: 3px solid #405b3b;
+  outline-offset: 3px;
+}
+
+.rating-known span {
+  color: #60784b;
+}
+
+.rating-review span {
+  color: var(--coral-dark);
+}
+
+.rating-known.is-selected {
+  border-color: #83966d;
+  background: #e8eddf;
+}
+
+.rating-review.is-selected {
+  border-color: var(--coral);
+  background: #f9e9e1;
+}
+
 .flashcard {
   display: block;
   width: 100%;
@@ -369,6 +469,21 @@ a {
 
   .card-navigation {
     margin-top: 1rem;
+  }
+
+  .progress-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .progress-counts {
+    justify-content: flex-start;
+  }
+
+  .rating-actions {
+    gap: 0.5rem;
   }
 
   .nav-button {
