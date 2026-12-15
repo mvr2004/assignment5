@@ -154,6 +154,34 @@ a {
   gap: 0.9rem;
 }
 
+.shuffle-button {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(36, 42, 59, 0.14);
+  border-radius: 0.75rem;
+  background: rgba(255, 253, 248, 0.78);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.shuffle-button:hover {
+  transform: translateY(-1px);
+  background: var(--paper);
+}
+
+.shuffle-button:focus-visible {
+  outline: 3px solid #405b3b;
+  outline-offset: 3px;
+}
+
 .known-count,
 .review-count {
   display: inline-flex;
@@ -412,6 +440,67 @@ a {
   background: #39425a;
 }
 
+.session-summary {
+  max-width: 42rem;
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid rgba(36, 42, 59, 0.1);
+  border-radius: 1.5rem;
+  background: rgba(255, 253, 248, 0.9);
+  box-shadow: 0 1.4rem 3.5rem rgba(55, 48, 37, 0.1);
+  text-align: center;
+}
+
+.summary-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 2rem auto 1rem;
+}
+
+.summary-card {
+  display: flex;
+  min-height: 8rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border: 1px solid rgba(36, 42, 59, 0.1);
+  border-radius: 1rem;
+  background: #fffaf2;
+}
+
+.summary-known {
+  background: #edf1e6;
+}
+
+.summary-review {
+  background: #fbede6;
+}
+
+.summary-value {
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.summary-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.summary-note {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.restart-button {
+  margin-top: 1.25rem;
+}
+
 .page-footer {
   justify-content: center;
   gap: 0.7rem;
@@ -489,6 +578,20 @@ a {
   .nav-button {
     min-height: 2.75rem;
     padding: 0.6rem 0.85rem;
+  }
+
+  .session-summary {
+    padding: 1.5rem 1rem;
+    border-radius: 1.2rem;
+  }
+
+  .summary-counts {
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .summary-card {
+    min-height: 6.75rem;
   }
 }
 

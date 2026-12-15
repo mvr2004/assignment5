@@ -7,7 +7,8 @@ interface Flashcard {
   back: string
 }
 
-const cards: Flashcard[] = cardData
+const originalCards: Flashcard[] = cardData
+let cards = [...originalCards]
 const appElement = document.querySelector<HTMLDivElement>('#app')
 
 if (!appElement) {
@@ -18,18 +19,93 @@ const app: HTMLDivElement = appElement
 
 let currentIndex = 0
 let isFlipped = false
-const cardStatus: Array<'known' | 'review' | undefined> = Array(cards.length)
+let sessionComplete = false
+const cardStatus = new Map<string, 'known' | 'review'>()
+
+function getCardCounts() {
+  let knownCount = 0
+  let reviewCount = 0
+
+  for (const card of cards) {
+    const status = cardStatus.get(card.id)
+    if (status === 'known') knownCount += 1
+    if (status === 'review') reviewCount += 1
+  }
+
+  return {
+    knownCount,
+    reviewCount,
+    unclassifiedCount: cards.length - knownCount - reviewCount,
+  }
+}
+
+function renderSummary() {
+  const { knownCount, reviewCount, unclassifiedCount } = getCardCounts()
+
+  app.innerHTML = `
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="/" aria-label="Study Flashcards, início">
+          <span class="wordmark-icon" aria-hidden="true">S</span>
+          <span>study<span class="wordmark-accent">cards</span></span>
+        </a>
+        <span class="topbar-tag">PAUSA PARA APRENDER</span>
+      </header>
+
+      <section class="study-area session-summary" aria-labelledby="page-title" aria-live="polite">
+        <div class="intro-copy">
+          <p class="eyebrow">SESSÃO CONCLUÍDA</p>
+          <h1 id="page-title">Boa revisão!</h1>
+          <p class="intro-description">Aqui está o resumo dos teus ${cards.length} cartões.</p>
+        </div>
+
+        <div class="summary-counts">
+          <article class="summary-card summary-known">
+            <span class="summary-value">${knownCount}</span>
+            <span class="summary-label">Já sei</span>
+          </article>
+          <article class="summary-card summary-review">
+            <span class="summary-value">${reviewCount}</span>
+            <span class="summary-label">Para rever</span>
+          </article>
+        </div>
+
+        ${unclassifiedCount > 0 ? `<p class="summary-note">${unclassifiedCount} ${unclassifiedCount === 1 ? 'cartão ficou' : 'cartões ficaram'} sem classificação.</p>` : '<p class="summary-note">Classificaste todos os cartões desta sessão.</p>'}
+
+        <button class="nav-button nav-button-primary restart-button" id="restart-session" type="button">
+          <span aria-hidden="true">↻</span> Recomeçar
+        </button>
+      </section>
+
+      <footer class="page-footer">
+        <span class="footer-star" aria-hidden="true">✳</span>
+        <span>Pequenos passos, grandes ideias.</span>
+        <span class="footer-star" aria-hidden="true">✳</span>
+      </footer>
+    </main>
+  `
+
+  document.querySelector<HTMLButtonElement>('#restart-session')?.addEventListener('click', () => {
+    restartSession()
+    document.querySelector<HTMLButtonElement>('#flashcard')?.focus()
+  })
+}
 
 function render() {
+  if (sessionComplete) {
+    renderSummary()
+    return
+  }
+
   const card = cards[currentIndex]
   if (!card) return
 
   const cardAccessibleLabel = isFlipped
     ? `Verso do cartão: ${card.back}. Clica para voltar à frente.`
     : `Frente do cartão: ${card.front}. Clica para ver a resposta.`
-  const knownCount = cardStatus.filter((status) => status === 'known').length
-  const reviewCount = cardStatus.filter((status) => status === 'review').length
-  const status = cardStatus[currentIndex]
+  const { knownCount, reviewCount } = getCardCounts()
+  const status = cardStatus.get(card.id)
+  const isLastCard = currentIndex === cards.length - 1
 
   app.innerHTML = `
     <main class="page-shell">
@@ -54,6 +130,9 @@ function render() {
             <span class="known-count"><span aria-hidden="true">✓</span> ${knownCount} já sei</span>
             <span class="review-count"><span aria-hidden="true">↻</span> ${reviewCount} para rever</span>
           </span>
+          <button class="shuffle-button" id="shuffle-deck" type="button" aria-label="Baralhar os cartões">
+            <span aria-hidden="true">⤨</span> Baralhar
+          </button>
         </div>
 
         <div class="card-stage">
@@ -94,8 +173,8 @@ function render() {
           <button class="nav-button nav-button-secondary" id="previous-card" type="button" ${currentIndex === 0 ? 'disabled' : ''}>
             <span aria-hidden="true">←</span> Anterior
           </button>
-          <button class="nav-button nav-button-primary" id="next-card" type="button" ${currentIndex === cards.length - 1 ? 'disabled' : ''}>
-            Próximo <span aria-hidden="true">→</span>
+          <button class="nav-button nav-button-primary" id="next-card" type="button">
+            ${isLastCard ? 'Ver resumo' : 'Próximo'} <span aria-hidden="true">${isLastCard ? '✓' : '→'}</span>
           </button>
         </nav>
       </section>
@@ -140,24 +219,51 @@ function render() {
   })
 
   document.querySelector<HTMLButtonElement>('#mark-known')?.addEventListener('click', () => {
-    cardStatus[currentIndex] = 'known'
+    cardStatus.set(card.id, 'known')
     render()
     document.querySelector<HTMLButtonElement>('#mark-known')?.focus()
   })
 
   document.querySelector<HTMLButtonElement>('#mark-review')?.addEventListener('click', () => {
-    cardStatus[currentIndex] = 'review'
+    cardStatus.set(card.id, 'review')
     render()
     document.querySelector<HTMLButtonElement>('#mark-review')?.focus()
   })
 
   document.querySelector<HTMLButtonElement>('#next-card')?.addEventListener('click', () => {
-    if (currentIndex >= cards.length - 1) return
+    if (isLastCard) {
+      sessionComplete = true
+      render()
+      document.querySelector<HTMLButtonElement>('#restart-session')?.focus()
+      return
+    }
+
     currentIndex += 1
     isFlipped = false
     render()
     document.querySelector<HTMLButtonElement>('#flashcard')?.focus()
   })
+
+  document.querySelector<HTMLButtonElement>('#shuffle-deck')?.addEventListener('click', () => {
+    for (let index = cards.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1))
+      ;[cards[index], cards[randomIndex]] = [cards[randomIndex], cards[index]]
+    }
+
+    currentIndex = 0
+    isFlipped = false
+    render()
+    document.querySelector<HTMLButtonElement>('#flashcard')?.focus()
+  })
+}
+
+function restartSession() {
+  cards = [...originalCards]
+  cardStatus.clear()
+  currentIndex = 0
+  isFlipped = false
+  sessionComplete = false
+  render()
 }
 
 function escapeHtml(value: string) {
