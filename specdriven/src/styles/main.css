@@ -325,6 +325,53 @@ a {
   font-size: 0.9rem;
 }
 
+.results-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.results-card .card-label,
+.results-card .question-title,
+.results-card .answer-feedback {
+  margin-bottom: 0;
+}
+
+.results-card .results-title {
+  margin-top: -0.5rem;
+  font-size: clamp(1.7rem, 5vw, 2.8rem);
+}
+
+.results-title:focus {
+  outline: none;
+}
+
+.results-card .answer-feedback {
+  margin-top: 0;
+}
+
+.restart-button {
+  justify-self: start;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.restart-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
+
+.restart-button:focus-visible {
+  outline: 3px solid #6e932e;
+  outline-offset: 3px;
+}
+
 .page-footer {
   padding-top: 1rem;
   color: #929cb3;
@@ -393,6 +440,10 @@ a {
 
   .option-text {
     font-size: 0.92rem;
+  }
+
+  .restart-button {
+    width: 100%;
   }
 }
 

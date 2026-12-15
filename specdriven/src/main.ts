@@ -7,6 +7,7 @@ import {
   quizState,
   recordCorrectAnswer,
   recordTimeout,
+  resetQuiz,
   submitAnswer,
 } from './quiz/state'
 
@@ -75,9 +76,12 @@ function showAnswerFeedback(questionId: string) {
   if (isFinalQuestion) finishQuiz()
 
   renderQuestion()
-  app.querySelector<HTMLDivElement>('.answer-feedback')?.focus()
+  if (isFinalQuestion) {
+    app.querySelector<HTMLHeadingElement>('.results-title')?.focus()
+    return
+  }
 
-  if (isFinalQuestion) return
+  app.querySelector<HTMLDivElement>('.answer-feedback')?.focus()
   if (feedbackTimeout !== null) window.clearTimeout(feedbackTimeout)
 
   feedbackTimeout = window.setTimeout(() => {
@@ -95,7 +99,129 @@ function showAnswerFeedback(questionId: string) {
   }, 2_000)
 }
 
+function restartQuizSession() {
+  stopCountdown()
+  if (feedbackTimeout !== null) {
+    window.clearTimeout(feedbackTimeout)
+    feedbackTimeout = null
+  }
+
+  resetQuiz()
+  lastRenderedQuestionId = null
+  renderQuestion()
+  app.querySelector<HTMLButtonElement>('.answer-option')?.focus()
+}
+
+function renderResults() {
+  const finalQuestion = questions[quizState.currentQuestionIndex]
+  const correctOption = finalQuestion?.options.find(
+    (option) => option.id === finalQuestion.correctOptionId,
+  )
+  const isCorrect = finalQuestion !== undefined &&
+    quizState.selectedOptionId === finalQuestion.correctOptionId
+
+  const shell = document.createElement('main')
+  shell.className = 'app-shell'
+
+  const header = document.createElement('header')
+  header.className = 'site-header'
+
+  const brand = document.createElement('a')
+  brand.className = 'brand'
+  brand.href = '/'
+  brand.setAttribute('aria-label', 'Quiz Relâmpago, início')
+
+  const brandMark = document.createElement('span')
+  brandMark.className = 'brand-mark'
+  brandMark.setAttribute('aria-hidden', 'true')
+  brandMark.textContent = 'Q'
+
+  const brandName = document.createElement('span')
+  brandName.className = 'brand-name'
+  brandName.textContent = 'quizrelâmpago'
+  brand.append(brandMark, brandName)
+
+  const headerNote = document.createElement('p')
+  headerNote.className = 'header-note'
+  headerNote.textContent = 'Curiosidade em modo rápido'
+  header.append(brand, headerNote)
+
+  const content = document.createElement('section')
+  content.className = 'quiz-content'
+  content.setAttribute('aria-labelledby', 'quiz-title')
+
+  const intro = document.createElement('div')
+  intro.className = 'quiz-intro'
+
+  const eyebrow = document.createElement('p')
+  eyebrow.className = 'eyebrow'
+  eyebrow.textContent = 'QUIZ CONCLUÍDO'
+
+  const title = document.createElement('h1')
+  title.id = 'quiz-title'
+  title.textContent = 'Resultado final'
+
+  const description = document.createElement('p')
+  description.className = 'intro-copy'
+  description.textContent = 'Terminaste o Quiz Relâmpago.'
+  intro.append(eyebrow, title, description)
+
+  const card = document.createElement('article')
+  card.className = 'question-card results-card'
+
+  const scoreLabel = document.createElement('p')
+  scoreLabel.className = 'card-label'
+  scoreLabel.textContent = 'RESPOSTAS CERTAS'
+
+  const score = document.createElement('h2')
+  score.className = 'question-title results-title'
+  score.tabIndex = -1
+  score.textContent = `${quizState.correctAnswerCount} de ${questions.length} perguntas`
+
+  const feedback = document.createElement('div')
+  feedback.className = `answer-feedback ${isCorrect ? 'answer-feedback--correct' : 'answer-feedback--incorrect'}`
+  feedback.setAttribute('role', 'status')
+  feedback.setAttribute('aria-live', 'polite')
+  feedback.setAttribute('aria-atomic', 'true')
+
+  const feedbackTitle = document.createElement('p')
+  feedbackTitle.className = 'feedback-title'
+  feedbackTitle.textContent = isCorrect ? 'Boa! Resposta certa.' : 'Não foi desta.'
+  feedback.append(feedbackTitle)
+
+  if (!isCorrect && correctOption) {
+    const feedbackDetail = document.createElement('p')
+    feedbackDetail.className = 'feedback-detail'
+    feedbackDetail.textContent = `A resposta certa é: ${correctOption.text}`
+    feedback.append(feedbackDetail)
+  }
+
+  const restartButton = document.createElement('button')
+  restartButton.className = 'restart-button'
+  restartButton.type = 'button'
+  restartButton.textContent = 'Recomeçar'
+  restartButton.addEventListener('click', restartQuizSession)
+
+  card.append(scoreLabel, score, feedback, restartButton)
+
+  const footer = document.createElement('footer')
+  footer.className = 'page-footer'
+
+  const footerCopy = document.createElement('p')
+  footerCopy.textContent = 'Aprende uma coisa nova, pergunta a pergunta.'
+  footer.append(footerCopy)
+
+  content.append(intro, card)
+  shell.append(header, content, footer)
+  app.replaceChildren(shell)
+}
+
 function renderQuestion() {
+  if (quizState.finished) {
+    renderResults()
+    return
+  }
+
   const question = questions[quizState.currentQuestionIndex]
   if (!question) return
   const isNewQuestion = lastRenderedQuestionId !== question.id
@@ -270,12 +396,6 @@ function renderQuestion() {
 
     card.append(feedback)
 
-    if (quizState.finished) {
-      const lastQuestionNote = document.createElement('p')
-      lastQuestionNote.className = 'last-question-note'
-      lastQuestionNote.textContent = 'Quiz concluído.'
-      card.append(lastQuestionNote)
-    }
   }
 
   const footer = document.createElement('footer')
