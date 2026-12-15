@@ -1,6 +1,14 @@
 import './styles/main.css'
 import questionData from './data/questions.json'
 import type { QuizQuestion } from './quiz/types'
+import {
+  advanceQuestion,
+  finishQuiz,
+  quizState,
+  recordCorrectAnswer,
+  recordTimeout,
+  submitAnswer,
+} from './quiz/state'
 
 const questions: QuizQuestion[] = questionData
 const appElement = document.querySelector<HTMLDivElement>('#app')
@@ -11,12 +19,87 @@ if (!appElement) {
 
 const app: HTMLDivElement = appElement
 
-let currentQuestionIndex = 0
-let selectedOptionId: string | null = null
+const QUESTION_DURATION_MS = 15_000
+let countdownInterval: number | null = null
+let countdownQuestionId: string | null = null
+let questionDeadline = 0
+let feedbackTimeout: number | null = null
+let lastRenderedQuestionId: string | null = null
+
+function stopCountdown() {
+  if (countdownInterval !== null) {
+    window.clearInterval(countdownInterval)
+    countdownInterval = null
+  }
+  countdownQuestionId = null
+}
+
+function updateCountdownDisplay() {
+  const timerValue = app.querySelector<HTMLElement>('.timer-value')
+  if (!timerValue) return
+
+  const remainingSeconds = Math.max(0, Math.ceil((questionDeadline - Date.now()) / 1000))
+  timerValue.textContent = `${remainingSeconds}s`
+}
+
+function startCountdown(questionId: string) {
+  if (quizState.hasAnswered || quizState.finished) return
+  if (countdownInterval !== null && countdownQuestionId === questionId) {
+    updateCountdownDisplay()
+    return
+  }
+
+  stopCountdown()
+  countdownQuestionId = questionId
+  questionDeadline = Date.now() + QUESTION_DURATION_MS
+  updateCountdownDisplay()
+
+  countdownInterval = window.setInterval(() => {
+    if (countdownQuestionId !== questionId || quizState.hasAnswered) return
+
+    if (Date.now() >= questionDeadline) {
+      stopCountdown()
+      if (recordTimeout()) {
+        showAnswerFeedback(questionId)
+      }
+      return
+    }
+
+    updateCountdownDisplay()
+  }, 200)
+}
+
+function showAnswerFeedback(questionId: string) {
+  stopCountdown()
+  const isFinalQuestion = quizState.currentQuestionIndex === questions.length - 1
+  if (isFinalQuestion) finishQuiz()
+
+  renderQuestion()
+  app.querySelector<HTMLDivElement>('.answer-feedback')?.focus()
+
+  if (isFinalQuestion) return
+  if (feedbackTimeout !== null) window.clearTimeout(feedbackTimeout)
+
+  feedbackTimeout = window.setTimeout(() => {
+    feedbackTimeout = null
+    const activeQuestion = questions[quizState.currentQuestionIndex]
+    if (
+      activeQuestion?.id !== questionId ||
+      !quizState.hasAnswered ||
+      quizState.finished
+    ) return
+
+    advanceQuestion(questions.length)
+    renderQuestion()
+    app.querySelector<HTMLButtonElement>('.answer-option')?.focus()
+  }, 2_000)
+}
 
 function renderQuestion() {
-  const question = questions[currentQuestionIndex]
+  const question = questions[quizState.currentQuestionIndex]
   if (!question) return
+  const isNewQuestion = lastRenderedQuestionId !== question.id
+  lastRenderedQuestionId = question.id
 
   const shell = document.createElement('main')
   shell.className = 'app-shell'
@@ -67,6 +150,7 @@ function renderQuestion() {
 
   const card = document.createElement('article')
   card.className = 'question-card'
+  if (isNewQuestion) card.classList.add('question-card--enter')
 
   const cardTop = document.createElement('div')
   cardTop.className = 'card-topline'
@@ -79,7 +163,25 @@ function renderQuestion() {
   cardIcon.className = 'card-icon'
   cardIcon.setAttribute('aria-hidden', 'true')
   cardIcon.textContent = '✦'
-  cardTop.append(cardLabel, cardIcon)
+  cardTop.append(cardLabel)
+  if (!quizState.hasAnswered) {
+    const timer = document.createElement('span')
+    timer.className = 'question-timer'
+    timer.setAttribute('aria-label', 'Tempo restante')
+    const timerValue = document.createElement('span')
+    timerValue.className = 'timer-value'
+    timer.append(timerValue)
+    cardTop.append(timer)
+  }
+  cardTop.append(cardIcon)
+
+  const quizProgress = document.createElement('div')
+  quizProgress.className = 'quiz-progress'
+  const questionProgress = document.createElement('span')
+  questionProgress.textContent = `Pergunta ${quizState.currentQuestionIndex + 1} de ${questions.length}`
+  const correctAnswerCount = document.createElement('span')
+  correctAnswerCount.textContent = `Respostas certas: ${quizState.correctAnswerCount}`
+  quizProgress.append(questionProgress, correctAnswerCount)
 
   const questionTitle = document.createElement('h2')
   questionTitle.id = 'question-title'
@@ -96,15 +198,15 @@ function renderQuestion() {
     optionButton.className = 'answer-option'
     optionButton.type = 'button'
     optionButton.dataset.optionId = option.id
-    optionButton.disabled = selectedOptionId !== null
+    optionButton.disabled = quizState.hasAnswered
 
-    if (selectedOptionId !== null && option.id === question.correctOptionId) {
+    if (quizState.hasAnswered && option.id === question.correctOptionId) {
       optionButton.classList.add('answer-option--correct')
     }
 
     if (
-      selectedOptionId === option.id &&
-      selectedOptionId !== question.correctOptionId
+      quizState.selectedOptionId === option.id &&
+      quizState.selectedOptionId !== question.correctOptionId
     ) {
       optionButton.classList.add('answer-option--incorrect')
     }
@@ -121,35 +223,28 @@ function renderQuestion() {
     const optionMark = document.createElement('span')
     optionMark.className = 'option-mark'
     optionMark.setAttribute('aria-hidden', 'true')
-    optionMark.textContent = selectedOptionId === null
+    optionMark.textContent = !quizState.hasAnswered
       ? '›'
       : option.id === question.correctOptionId
         ? '✓'
-        : selectedOptionId === option.id
+        : quizState.selectedOptionId === option.id
           ? '×'
           : ''
 
     optionButton.append(optionLetter, optionText, optionMark)
     optionButton.addEventListener('click', () => {
-      if (selectedOptionId !== null) return
-      selectedOptionId = option.id
-      renderQuestion()
-      const continueButton = app.querySelector<HTMLButtonElement>('.continue-button')
-      const feedback = app.querySelector<HTMLDivElement>('.answer-feedback')
-      if (continueButton) {
-        continueButton.focus()
-      } else {
-        feedback?.focus()
-      }
+      if (!submitAnswer(option.id)) return
+      if (option.id === question.correctOptionId) recordCorrectAnswer()
+      showAnswerFeedback(question.id)
     })
 
     answerGroup.append(optionButton)
   })
 
-  card.append(cardTop, questionTitle, answerGroup)
+  card.append(cardTop, quizProgress, questionTitle, answerGroup)
 
-  if (selectedOptionId !== null) {
-    const isCorrect = selectedOptionId === question.correctOptionId
+  if (quizState.hasAnswered) {
+    const isCorrect = quizState.selectedOptionId === question.correctOptionId
     const correctOption = question.options.find(
       (option) => option.id === question.correctOptionId,
     )
@@ -175,22 +270,10 @@ function renderQuestion() {
 
     card.append(feedback)
 
-    if (currentQuestionIndex < questions.length - 1) {
-      const continueButton = document.createElement('button')
-      continueButton.className = 'continue-button'
-      continueButton.type = 'button'
-      continueButton.textContent = 'Próxima pergunta'
-      continueButton.addEventListener('click', () => {
-        currentQuestionIndex += 1
-        selectedOptionId = null
-        renderQuestion()
-        app.querySelector<HTMLButtonElement>('.answer-option')?.focus()
-      })
-      card.append(continueButton)
-    } else {
+    if (quizState.finished) {
       const lastQuestionNote = document.createElement('p')
       lastQuestionNote.className = 'last-question-note'
-      lastQuestionNote.textContent = 'Chegaste à última pergunta.'
+      lastQuestionNote.textContent = 'Quiz concluído.'
       card.append(lastQuestionNote)
     }
   }
@@ -205,6 +288,7 @@ function renderQuestion() {
   content.append(intro, card)
   shell.append(header, content, footer)
   app.replaceChildren(shell)
+  startCountdown(question.id)
 }
 
 renderQuestion()
