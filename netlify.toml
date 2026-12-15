@@ -1,0 +1,9 @@
+[build]
+  command = """
+npm --prefix specdriven ci --include=dev &&
+npm --prefix vibecoding ci --include=dev &&
+npm --prefix specdriven run build &&
+npm --prefix vibecoding run build -- --base=/flashcards/ &&
+mv vibecoding/dist specdriven/dist/flashcards
+"""
+  publish = "specdriven/dist"
