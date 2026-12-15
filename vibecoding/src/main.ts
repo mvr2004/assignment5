@@ -18,6 +18,7 @@ const app: HTMLDivElement = appElement
 
 let currentIndex = 0
 let isFlipped = false
+const cardStatus: Array<'known' | 'review' | undefined> = Array(cards.length)
 
 function render() {
   const card = cards[currentIndex]
@@ -26,6 +27,9 @@ function render() {
   const cardAccessibleLabel = isFlipped
     ? `Verso do cartão: ${card.back}. Clica para voltar à frente.`
     : `Frente do cartão: ${card.front}. Clica para ver a resposta.`
+  const knownCount = cardStatus.filter((status) => status === 'known').length
+  const reviewCount = cardStatus.filter((status) => status === 'review').length
+  const status = cardStatus[currentIndex]
 
   app.innerHTML = `
     <main class="page-shell">
@@ -42,6 +46,14 @@ function render() {
           <p class="eyebrow">UM CARTÃO DE CADA VEZ</p>
           <h1 id="page-title">Study Flashcards</h1>
           <p class="intro-description">Revê conceitos de desenvolvimento de software ao teu ritmo.</p>
+        </div>
+
+        <div class="progress-summary" aria-live="polite">
+          <span class="progress-position">Cartão ${currentIndex + 1} de ${cards.length}</span>
+          <span class="progress-counts">
+            <span class="known-count"><span aria-hidden="true">✓</span> ${knownCount} já sei</span>
+            <span class="review-count"><span aria-hidden="true">↻</span> ${reviewCount} para rever</span>
+          </span>
         </div>
 
         <div class="card-stage">
@@ -69,6 +81,15 @@ function render() {
           </button>
         </div>
 
+        <div class="rating-actions ${isFlipped ? 'is-visible' : ''}" aria-label="Classificar cartão" aria-hidden="${!isFlipped}">
+          <button class="rating-button rating-known ${status === 'known' ? 'is-selected' : ''}" id="mark-known" type="button" ${!isFlipped ? 'tabindex="-1"' : ''} aria-pressed="${status === 'known'}">
+            <span aria-hidden="true">✓</span> Já sei
+          </button>
+          <button class="rating-button rating-review ${status === 'review' ? 'is-selected' : ''}" id="mark-review" type="button" ${!isFlipped ? 'tabindex="-1"' : ''} aria-pressed="${status === 'review'}">
+            <span aria-hidden="true">↻</span> Para rever
+          </button>
+        </div>
+
         <nav class="card-navigation" aria-label="Navegação dos cartões">
           <button class="nav-button nav-button-secondary" id="previous-card" type="button" ${currentIndex === 0 ? 'disabled' : ''}>
             <span aria-hidden="true">←</span> Anterior
@@ -92,6 +113,16 @@ function render() {
     const flashcard = event.currentTarget as HTMLButtonElement
     flashcard.classList.toggle('is-flipped', isFlipped)
     flashcard.setAttribute('aria-pressed', String(isFlipped))
+    const ratingActions = document.querySelector<HTMLDivElement>('.rating-actions')
+    ratingActions?.classList.toggle('is-visible', isFlipped)
+    ratingActions?.setAttribute('aria-hidden', String(!isFlipped))
+    ratingActions?.querySelectorAll<HTMLButtonElement>('.rating-button').forEach((button) => {
+      if (isFlipped) {
+        button.removeAttribute('tabindex')
+      } else {
+        button.setAttribute('tabindex', '-1')
+      }
+    })
     flashcard.setAttribute(
       'aria-label',
       isFlipped
@@ -106,6 +137,18 @@ function render() {
     isFlipped = false
     render()
     document.querySelector<HTMLButtonElement>('#flashcard')?.focus()
+  })
+
+  document.querySelector<HTMLButtonElement>('#mark-known')?.addEventListener('click', () => {
+    cardStatus[currentIndex] = 'known'
+    render()
+    document.querySelector<HTMLButtonElement>('#mark-known')?.focus()
+  })
+
+  document.querySelector<HTMLButtonElement>('#mark-review')?.addEventListener('click', () => {
+    cardStatus[currentIndex] = 'review'
+    render()
+    document.querySelector<HTMLButtonElement>('#mark-review')?.focus()
   })
 
   document.querySelector<HTMLButtonElement>('#next-card')?.addEventListener('click', () => {
